@@ -75,6 +75,15 @@ Decisions made while extending the method beyond maize B73v5. Each entry gives t
 | Compute guideline: about 32 cores per 100 libraries for heavy steps; Phasis documented as 2.8.x-2.9.x while it is being optimized (exact version and commit recorded per run). | Guidelines for other groups using the skill, not requirements. |
 | Skill: `skills/plant-srna-annotation/` (SKILL.md map, step guides, glossary, outputs guide, pitfalls, vector workflow figure). Internal links only; written for bioinformaticians, biologists and AI agents. | Sharing the method with the Cornell CoPAIR group. |
 
+## 2026-12-01
+
+| Decision | Reason |
+|---|---|
+| Next siRNA scope: **24-nt hc-siRNA loci only** (rice, maize, tomato). Candidates are 24-nt-dominant small-RNA clusters; overlaps with 24-*PHAS*, *MIR* and structural-RNA loci are labelled, not deleted, and the hc-siRNA set excludes them by rule. The 24-*PHAS* overlap waits for the full Phasis runs now in progress on rice and tomato. | User decision. Labelling keeps the exclusion reversible while the 24-*PHAS* cut-off is pending. |
+| hc-siRNA read mapping may use **up to 2 mismatches** (only when no better alignment exists: Bowtie `--best --strata`). Exact matching stays the rule for Phasis and miRScore. ShortStack 4.1.2 has no mismatch option (it runs `bowtie -v 1 -k 20 --best --strata`), so earlier ShortStack runs used 1 mismatch. | User decision: 24-nt siRNAs come from fast-evolving repeats, and libraries from non-reference genotypes lose many reads under exact matching. |
+| Pol IV/RDR2-pathway mutant libraries (e.g. *nrpd1*, *rdr2*, maize *mop1*) may be used **only as validation** of hc-siRNA loci (loss of 24-nt reads), never as annotation evidence. | User decision. Mutants stay excluded from the annotation library sets. |
+| Maize Version 2 libraries: reuse the 49 Version 1 libraries (37 GEO: GSM1262524-54 subset, GSM3752443-56 subset, GSM8046414-17; 12 spatial anther libraries `spatial_{AR,Epi,Vas,lobe}_{1-3}`) and add at least 51 public libraries chosen for organ diversity. | User decision. The Version 1 set is almost entirely anther, so the added libraries should cover other organs. |
+
 ## Planned improvements (not yet implemented)
 
 | Topic | Plan |
