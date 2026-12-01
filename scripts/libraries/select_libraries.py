@@ -26,7 +26,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from species_profiles import PROFILES  # noqa: E402
 
 READ_LEVEL = {'tagcount_seq_count', 'tagcount_count_seq', 'fasta_collapsed', 'fasta_reads', 'fastq'}
-NONSTANDARD = re.compile(r'csrna|\[pare\]|(?<![a-z])pare(?![a-z])|degradome|trm-srna|ribo-?z|ribozero|\bip\b|immunoprecip', re.I)
+NONSTANDARD = re.compile(r'csrna|\[pare\]|(?<![a-z])pare(?![a-z])|degradome|trm-srna|ribo-?z|ribozero|\bip\b|immunoprecip|'
+                         r'ribo-?seq|ribosome (profiling|footprint)|polysome', re.I)  # ribo-seq added 2026-12-01 (maize)
 # Long-RNA libraries mislabelled as miRNA-Seq/ncRNA-Seq (found in tomato SRA, 2026-11-09). Poly(A) alone is NOT a
 # long-RNA sign: several small-RNA kits add a poly(A) tail.
 LONG_RNA = re.compile(r'lncrna|lincrna|long non-?coding|circ ?rnas?\b|circular rna|ribo-?zero|rrna[- ]deplet|rrna removal|'
