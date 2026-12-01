@@ -93,6 +93,8 @@ def _maize_genotype(r, text):
         return 'non_target'
     if MAIZE_WILD.search(text) or 'parviglumis' in org or 'mexicana' in org:
         return 'non_target'
+    if re.search(r'metagenome|environmental sample|tissue: air\b', text):  # air/soil samples, not plant tissue
+        return 'non_target'
     if MAIZE_HYBRID.search(text):
         return 'hybrid'
     if re.search(r'\bb73\b|b73[_ -]?(ref|inbred)|\bb-73\b', text):
@@ -107,13 +109,13 @@ def _maize_genotype(r, text):
 
 MAIZE_ORGANS = [
     ('mixed_tissues', r',.*\b(and|,)\b.*|mixed|pooled tissues'),
-    ('anther_pollen_meiocyte', r'anther|pollen|meiocyte|microspore|tetrad|stamen|tapetum'),
+    ('anther_pollen_meiocyte', r'anther|pollen|meiocyte|microspore|tetrad|stamen|tapetum|germ cells?'),
     ('root', r'\broots?\b|radicle|root tip|primary root|crown root|brace root|seminal'),
     ('tassel_inflorescence', r'tassel|spikelet|floret|glume|lemma|palea|\binflorescence'),
-    ('ear_ovary_silk', r'\bears?\b|ear shoot|\bcob\b|silk|ovar|ovule|pistil|carpel|husk|shank'),
+    ('ear_ovary_silk', r'\bears?\b|\d+ ?(mm|cm) ?ears?\b|ear shoot|\bcob\b|silk|ovar|ovule|pistil|carpel|husk|shank'),
     ('seed_embryo_endosperm', r'embryo|endosperm|\bseeds?\b|kernel|\bdap\b|aleurone|pericarp|scutellum'),
     ('callus_culture', r'callus|cell culture|suspension|protoplast'),
-    ('leaf', r'leaf|leaves|blade|sheath|ligule|auricle'),
+    ('leaf', r'leaf|leaves|\bleave\b|blade|sheath|ligule|auricle'),
     ('stem_meristem', r'stem|internode|\bnode|stalk|shoot apex|\bsam\b|meristem|mesocotyl'),
     ('seedling_shoot', r'seedlings?|shoot|aerial|whole plant|plantlet|coleoptile'),
 ]
