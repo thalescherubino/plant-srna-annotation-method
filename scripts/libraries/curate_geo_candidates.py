@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Annotate GEO samples of one species for small-RNA library selection (no downloads of data files).
 
-Usage: curate_geo_candidates.py <inventory_dir> [--species rice|tomato]   (default rice, as originally written)
+Usage: curate_geo_candidates.py <inventory_dir> [--species rice|tomato|maize]   (default rice, as originally written)
 Species-specific rules (genotype groups, organ categories, extra mutant/special-line terms) are in species_profiles.py.
 Adds derived columns to <inventory_dir>/geo_samples.tsv:
   subspecies      genotype group from the species profile (rice: japonica_nipponbare | japonica_other |

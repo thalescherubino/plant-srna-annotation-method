@@ -7,7 +7,7 @@ Each profile defines, as explicit and reviewable regular expressions:
   organs      ordered (category, pattern) list; the first match wins;
   deleterious obviously deleterious lines (sterile etc.), always excluded;
   extra_mutant / extra_other_line  species-specific mutant or special-line terms added to the shared rules.
-Rice (2026-11-06) is unchanged from the original scripts. Tomato added 2026-11-09.
+Rice (2026-11-06) is unchanged from the original scripts. Tomato added 2026-11-09, maize 2026-12-01.
 """
 import re
 
@@ -79,6 +79,45 @@ TOMATO_ORGANS = [
     ('seedling_shoot', r'seedlings?|shoot|aerial|whole plant|plantlet|cotyledon'),
 ]
 
+
+# Maize (added 2026-12-01): Zea mays ssp. mays; teosintes and other Zea/Tripsacum are non_target. Hybrids between
+# inbreds (e.g. B73 x Mo17) are special lines (hybrid), ranked after inbreds.
+MAIZE_WILD = re.compile(r'teosinte|parviglumis|mexicana|huehuetenangensis|diploperennis|luxurians|perennis|'
+                        r'tripsacum|nicaraguensis', re.I)
+MAIZE_HYBRID = re.compile(r'\bhybrid|\bf1\b|b73 ?[x×/] ?mo17|mo17 ?[x×/] ?b73|[a-z]\d+ ?[x×] ?[a-z]\d+|reciprocal', re.I)
+
+
+def _maize_genotype(r, text):
+    org = r['organism'].lower()
+    if 'zea mays' not in org:
+        return 'non_target'
+    if MAIZE_WILD.search(text) or 'parviglumis' in org or 'mexicana' in org:
+        return 'non_target'
+    if MAIZE_HYBRID.search(text):
+        return 'hybrid'
+    if re.search(r'\bb73\b|b73[_ -]?(ref|inbred)|\bb-73\b', text):
+        return 'b73'
+    if re.search(r'\bmo17\b|\bw22\b|\ba188\b|\boh43\b|\bw64a?\b|\bku\d+|\bcml\d+|\bil14h\b|\bp39\b|\bhp301\b|'
+                 r'\bky21\b|\bm162w\b|\bms71\b|\boh7b\b|\btx303\b|\btzi8\b|\bnc3\d{2}\b|\bmo18w\b|\bzheng ?58\b|'
+                 r'\bchang ?7-?2\b|\bhuangzao ?4\b|\bkn5585\b|\bb104\b|\ba619\b|\bh99\b|\bw23\b|\bpa91\b|'
+                 r'\binbred\b', text):
+        return 'inbred_other'
+    return 'unknown_mays'
+
+
+MAIZE_ORGANS = [
+    ('mixed_tissues', r',.*\b(and|,)\b.*|mixed|pooled tissues'),
+    ('anther_pollen_meiocyte', r'anther|pollen|meiocyte|microspore|tetrad|stamen|tapetum'),
+    ('root', r'\broots?\b|radicle|root tip|primary root|crown root|brace root|seminal'),
+    ('tassel_inflorescence', r'tassel|spikelet|floret|glume|lemma|palea|\binflorescence'),
+    ('ear_ovary_silk', r'\bears?\b|ear shoot|\bcob\b|silk|ovar|ovule|pistil|carpel|husk|shank'),
+    ('seed_embryo_endosperm', r'embryo|endosperm|\bseeds?\b|kernel|\bdap\b|aleurone|pericarp|scutellum'),
+    ('callus_culture', r'callus|cell culture|suspension|protoplast'),
+    ('leaf', r'leaf|leaves|blade|sheath|ligule|auricle'),
+    ('stem_meristem', r'stem|internode|\bnode|stalk|shoot apex|\bsam\b|meristem|mesocotyl'),
+    ('seedling_shoot', r'seedlings?|shoot|aerial|whole plant|plantlet|coleoptile'),
+]
+
 PROFILES = {
     'rice': {
         'target': 'oryza_sativa',
@@ -100,5 +139,17 @@ PROFILES = {
         'extra_mutant': re.compile(r'(?<![a-z])(rin|nor|cnr|flacca|sitiens|notabilis|never ?ripe|green[- ]ripe|'
                                    r'sldcl\d?\w*|slago\d?\w*|slrdr\d?\w*|slrdr|sldrm|slmet1|slcmt)(?![a-z])', re.I),
         'extra_other_line': TOMATO_IL,
+    },
+    'maize': {
+        'target': 'zea_mays',
+        'genotype': _maize_genotype,
+        'rank': {'b73': 0, 'inbred_other': 1, 'unknown_mays': 2, 'hybrid': 3},
+        'organs': MAIZE_ORGANS,
+        'deleterious': re.compile(r'male[- ]sterile|\bcms(-[a-z])?\b|\bms\d+\b|sterile', re.I),
+        # maize silencing-pathway, meiosis and anther-development mutants; checked on genotype text only
+        'extra_mutant': re.compile(r'(?<![a-z])(mop\d|rmr\d+|med\d+|dcl\d+|ocl\d|ago\d+|zmago\w*|zmdcl\w*|'
+                                   r'rdr\d|nrp[de]\d|rpd\d|rpd1|mac1|ms\d+|msca1|ameiotic|am1|dsy\d|'
+                                   r'mutants?|knock-?out|crispr|rnai|overexpress\w*|transgenic)(?![a-z])', re.I),
+        'extra_other_line': MAIZE_HYBRID,
     },
 }
