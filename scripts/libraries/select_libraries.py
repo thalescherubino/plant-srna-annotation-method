@@ -26,8 +26,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from species_profiles import PROFILES  # noqa: E402
 
 READ_LEVEL = {'tagcount_seq_count', 'tagcount_count_seq', 'fasta_collapsed', 'fasta_reads', 'fastq'}
-NONSTANDARD = re.compile(r'csrna|\[pare\]|(?<![a-z])pare(?![a-z])|degradome|trm-srna|ribo-?z|ribozero|\bip\b|immunoprecip|'
-                         r'ribo-?seq|ribosome (profiling|footprint)|polysome', re.I)  # ribo-seq added 2026-12-01 (maize)
+NONSTANDARD = re.compile(r'csrna|\[pare\]|(?<![a-z])pare(?![a-z])|degradome|trm-srna|ribo-?z|ribozero|\bip\b|immunoprecip', re.I)
+# 2026-12-01 (maize): ribosome profiling and polysome-fraction libraries. Matched on the experiment's own title/source/
+# characteristics only, because study-wide protocol text also describes Ribo-seq samples of the same study.
+RIBO = re.compile(r'ribo-?seq|ribosome (profiling|footprint)|polysome', re.I)
 # Long-RNA libraries mislabelled as miRNA-Seq/ncRNA-Seq (found in tomato SRA, 2026-11-09). Poly(A) alone is NOT a
 # long-RNA sign: several small-RNA kits add a poly(A) tail.
 LONG_RNA = re.compile(r'lncrna|lincrna|long non-?coding|circ ?rnas?\b|circular rna|ribo-?zero|rrna[- ]deplet|rrna removal|'
@@ -105,6 +107,8 @@ def main():
         elif r.get('runs') is not None and r.get('library_strategy') == 'ncRNA-Seq' and not SMALL_WORDS.search(
                 text + ' ' + kit_text + ' ' + r.get('study_title', '')):
             reason = 'ncrna_seq_without_small_rna_evidence'
+        elif RIBO.search(text):
+            reason = 'nonstandard_library:' + RIBO.search(text).group(0)
         elif NONSTANDARD.search(text + ' ' + kit_text + ' ' + r.get('library_selection', '')):
             reason = 'nonstandard_library:' + NONSTANDARD.search(text + ' ' + kit_text + ' ' + r.get('library_selection', '')).group(0)
         elif r['gsm'] in seen_gsm:
