@@ -90,6 +90,8 @@ Decisions made while extending the method beyond maize B73v5. Each entry gives t
 |---|---|
 | Maize library set `selected_maize_v1` (100 SRA libraries, all B73, 8 organ groups) approved after review. Dropped: every library without tissue metadata (29 in the inventory, 6 had been selected) and 4 with a main size peak outside 21/22/24 nt (SRX26428333/34, SRX971677, SRX15588930); spares replaced them. Libraries with low 5′U at 21 nt (51) are kept. | User decision. Tissue identity is needed for organ diversity; unusual peaks suggest over-trimming or degradation. Maize 21-nt pools are rich in phasiRNAs, so low 5′U is not a reason to drop. |
 
+| hc-siRNA revision (user, 2026-12-02): **no *MIR*-overlap rule for any species** (the *MIR* annotations are not trusted enough yet); only 24-*PHAS* overlaps are labelled. **Keep ShortStack's built-in alignment (1 mismatch)**, which replaces the 2-mismatch plan; this also keeps ShortStack's default multimapper placement (`--mmap u`), so the existing rice (`selected_rice_v2`) and tomato (`selected_tomato_v1`) ShortStack runs are reused. Candidates: `scripts/sirna/hc_sirna_candidates.py`. | Simpler, and ShortStack's 1-mismatch default is a deliberate design choice. |
+
 ## Planned improvements (not yet implemented)
 
 | Topic | Plan |
