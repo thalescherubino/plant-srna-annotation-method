@@ -84,6 +84,12 @@ Decisions made while extending the method beyond maize B73v5. Each entry gives t
 | Pol IV/RDR2-pathway mutant libraries (e.g. *nrpd1*, *rdr2*, maize *mop1*) may be used **only as validation** of hc-siRNA loci (loss of 24-nt reads), never as annotation evidence. | User decision. Mutants stay excluded from the annotation library sets. |
 | Maize Version 2 libraries: the 37 public GEO libraries of Version 1 (GSM1262524-54 subset, GSM3752443-56 subset, GSM8046414-17) are candidates, not fixed members; the 12 unpublished spatial anther libraries are not used. Select at least 100 public libraries maximizing organ diversity, replacing anther libraries wherever more diverse libraries exist. | User decision. The Version 1 set is almost entirely anther. |
 
+## 2026-12-02
+
+| Decision | Reason |
+|---|---|
+| Maize library set `selected_maize_v1` (100 SRA libraries, all B73, 8 organ groups) approved after review. Dropped: every library without tissue metadata (29 in the inventory, 6 had been selected) and 4 with a main size peak outside 21/22/24 nt (SRX26428333/34, SRX971677, SRX15588930); spares replaced them. Libraries with low 5′U at 21 nt (51) are kept. | User decision. Tissue identity is needed for organ diversity; unusual peaks suggest over-trimming or degradation. Maize 21-nt pools are rich in phasiRNAs, so low 5′U is not a reason to drop. |
+
 ## Planned improvements (not yet implemented)
 
 | Topic | Plan |
