@@ -58,9 +58,48 @@ def subpeaks(c, frac, vlen):
     return n
 
 
+def blocks(c, frac, vlen, trim=0.1):
+    """Blocks of a core: the stretches between valleys (same valley rule as subpeaks), each trimmed to the positions
+    of its 25-nt running mean that reach >= trim * the block's own maximum. Returns [(a, b)] half-open, core-relative."""
+    s = np.convolve(c, np.ones(25) / 25, mode='same') if c.size >= 25 else c.astype(float)
+    if s.max() <= 0:
+        return []
+    left = np.maximum.accumulate(s)
+    right = np.maximum.accumulate(s[::-1])[::-1]
+    low = s < frac * np.minimum(left, right)
+    cuts, i, L = [], 0, s.size
+    while i < L:
+        if low[i]:
+            j = i
+            while j < L and low[j]:
+                j += 1
+            if j - i >= vlen and i > 0 and j < L:
+                cuts.append((i, j))
+            i = j
+        else:
+            i += 1
+    edges = [0] + [x for ab in cuts for x in ab] + [L]
+    out = []
+    for a, b in zip(edges[0::2], edges[1::2]):
+        seg = s[a:b]
+        if seg.size == 0 or seg.max() <= 0:
+            continue
+        keep = np.flatnonzero(seg >= trim * seg.max())
+        out.append((a + int(keep[0]), a + int(keep[-1]) + 1))
+    return out
+
+
 def q(v, p):
     v = sorted(v)
     return v[min(len(v) - 1, int(p / 100 * len(v)))] if v else 0
+
+
+def _blk(seg, frac, vlen, abs_start):
+    bl = blocks(seg, frac, vlen)
+    w = [b - x for x, b in bl]
+    return {'n_blocks': len(bl), 'block_widths': ';'.join(map(str, w)),
+            'median_block_width': int(statistics.median(w)) if w else 0,
+            'blocks': ';'.join(f'{abs_start + x}-{abs_start + b - 1}' for x, b in bl)}
 
 
 def main():
@@ -72,7 +111,7 @@ def main():
     ap.add_argument('--depths', type=float, nargs='+', default=[0, 0.5, 2, 10])
     ap.add_argument('--gap', type=int, default=50)
     ap.add_argument('--core-depth', type=float, default=0.5)
-    ap.add_argument('--valley-frac', type=float, default=0.1)
+    ap.add_argument('--valley-frac', type=float, default=0.2)
     ap.add_argument('--valley-len', type=int, default=50)
     ap.add_argument('--plots', type=int, default=0)
     ap.add_argument('--out', required=True)
@@ -119,6 +158,7 @@ def main():
                 'max_rpm': round(float(seg.max()), 3),
                 'cv': round(float(seg.std() / seg.mean()), 3) if seg.mean() > 0 else 0,
                 'subpeaks': subpeaks(seg, a.valley_frac, a.valley_len), 'multimap_share': round(mm, 3),
+                **_blk(seg, a.valley_frac, a.valley_len, cs + x),
                 'placement_sensitive': 'yes' if r['locus'] in sens else 'no',
                 'n_libraries': cd.get('n_libraries', ''), 'frac_top': cd.get('frac_top', '')})
     with open(a.out + '.cores.tsv', 'w', newline='') as fh:
@@ -142,6 +182,18 @@ def main():
             f'median multimap share {q([c["multimap_share"] for c in sel], 50)}; '
             f'placement-sensitive {sum(c["placement_sensitive"] == "yes" for c in sel) / len(sel):.1%}; '
             f'median libraries {q([float(c["n_libraries"] or 0) for c in sel], 50):.0f}')
+    allw = [int(w) for c in cores for w in c['block_widths'].split(';') if w]
+    longw = [int(w) for c in cores if c['core_length'] >= p99 for w in c['block_widths'].split(';') if w]
+    nb = [c['n_blocks'] for c in cores]
+    lines.append(f'--- blocks (valley < {a.valley_frac} x lower flanking peak for >= {a.valley_len} nt; trimmed at 10% of block max)')
+    lines.append(f'blocks: {len(allw)}; per core 1/2/3-4/5+: {sum(n == 1 for n in nb)}/{sum(n == 2 for n in nb)}/'
+                 f'{sum(3 <= n <= 4 for n in nb)}/{sum(n >= 5 for n in nb)}; block width median {q(allw, 50)}, '
+                 f'p10 {q(allw, 10)}, p90 {q(allw, 90)}, p99 {q(allw, 99)}')
+    for name, sel in ((f'cores >= p95 ({p95} nt)', [c for c in cores if c['core_length'] >= p95]),
+                      (f'cores >= p99 ({p99} nt)', [c for c in cores if c['core_length'] >= p99])):
+        n2 = [c['n_blocks'] for c in sel]
+        lines.append(f'{name}: blocks per core median {q(n2, 50)}; 1 block: {sum(n == 1 for n in n2)}; '
+                     f'2+: {sum(n >= 2 for n in n2)}; block width median {q([int(w) for c in sel for w in c["block_widths"].split(";") if w], 50)}')
     open(a.out + '.cores_summary.txt', 'w').write('\n'.join(lines) + '\n')
     print('\n'.join(lines))
 
@@ -161,9 +213,13 @@ def main():
             x0, x1 = c['core_start'] - cs, c['core_end'] - cs + 1
             y = np.asarray(cov[o + x0:o + x1])
             ax.fill_between(np.arange(c['core_start'], c['core_end'] + 1), y, color='#1f4fbf', linewidth=0)
-            ax.set_title(f"{c['chrom']}:{c['core_start']}-{c['core_end']}  {c['core_length']} nt  sub-peaks {c['subpeaks']}  "
+            ax.set_title(f"{c['chrom']}:{c['core_start']}-{c['core_end']}  {c['core_length']} nt  blocks {c['n_blocks']}  "
                          f"CV {c['cv']}  multimap {c['multimap_share']}  placement-sensitive {c['placement_sensitive']}",
                          fontsize=10, color='black', loc='left')
+            for blk in c['blocks'].split(';'):
+                if blk:
+                    b0, b1 = map(int, blk.split('-'))
+                    ax.axvspan(b0, b1, ymin=0, ymax=0.06, color='#c00000', linewidth=0)
             ax.tick_params(labelsize=9, colors='black')
             ax.set_ylabel('summed RPM', fontsize=9, color='black')
         fig.tight_layout()
