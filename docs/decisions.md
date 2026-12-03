@@ -96,6 +96,7 @@ Decisions made while extending the method beyond maize B73v5. Each entry gives t
 | Decision | Reason |
 |---|---|
 | hc-siRNA blocks: **valley fraction 0.3** (`hc_sirna_cores.py --valley-frac 0.3`): a stretch of ≥ 50 nt where the 25-nt running mean of 24-nt coverage stays below 30% of the lower flanking peak separates two blocks; each block is then trimmed at 10% of its own maximum. Cores: summed-RPM depth ≥ 0.5, gaps < 50 nt joined. 0.2 is the fallback if 0.3 proves too aggressive. | User decision after comparing 0.2 and 0.3 on rice, tomato and maize (both `--mmap` modes): 0.3 separates the visible peaks better; median block width 59-143 nt; long cores are mostly composites of 3-5 blocks. |
+| hc-siRNA blocks: **minimum block height 3 summed RPM**, absolute only (a block is kept if its unsmoothed peak of 24-nt coverage, summed over libraries in reads per million, is ≥ 3); no relative-to-core floor. Cores left without a block are dropped. | User decision. Block peaks are bimodal in rice, tomato and maize, with the valley between background and real blocks at 2-5 summed RPM. A floor of 3 removes 7-15% of blocks but only 0.02-0.10% of the signal and empties no ShortStack cluster; 5 starts removing whole tomato clusters. A relative floor would drop real blocks next to strong peaks. |
 
 ## Planned improvements (not yet implemented)
 

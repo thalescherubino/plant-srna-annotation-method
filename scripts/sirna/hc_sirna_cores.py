@@ -94,8 +94,9 @@ def q(v, p):
     return v[min(len(v) - 1, int(p / 100 * len(v)))] if v else 0
 
 
-def _blk(seg, frac, vlen, abs_start):
-    bl = blocks(seg, frac, vlen)
+def _blk(seg, frac, vlen, abs_start, min_height=0.0):
+    # min_height: absolute floor on a block's unsmoothed peak (summed RPM); decision 2026-12-03: 3
+    bl = [(x, b) for x, b in blocks(seg, frac, vlen) if float(seg[x:b].max()) >= min_height]
     w = [b - x for x, b in bl]
     return {'n_blocks': len(bl), 'block_widths': ';'.join(map(str, w)),
             'median_block_width': int(statistics.median(w)) if w else 0,
@@ -111,7 +112,10 @@ def main():
     ap.add_argument('--depths', type=float, nargs='+', default=[0, 0.5, 2, 10])
     ap.add_argument('--gap', type=int, default=50)
     ap.add_argument('--core-depth', type=float, default=0.5)
-    ap.add_argument('--valley-frac', type=float, default=0.2)
+    ap.add_argument('--valley-frac', type=float, default=0.3)  # decision 2026-12-03
+    ap.add_argument('--min-block-height', type=float, default=3.0,
+                    help='drop blocks whose peak is below this summed RPM (decision 2026-12-03: 3); cores left '
+                         'with no block are dropped and counted in the summary')
     ap.add_argument('--valley-len', type=int, default=50)
     ap.add_argument('--plots', type=int, default=0)
     ap.add_argument('--out', required=True)
@@ -158,9 +162,12 @@ def main():
                 'max_rpm': round(float(seg.max()), 3),
                 'cv': round(float(seg.std() / seg.mean()), 3) if seg.mean() > 0 else 0,
                 'subpeaks': subpeaks(seg, a.valley_frac, a.valley_len), 'multimap_share': round(mm, 3),
-                **_blk(seg, a.valley_frac, a.valley_len, cs + x),
+                **_blk(seg, a.valley_frac, a.valley_len, cs + x, a.min_block_height),
                 'placement_sensitive': 'yes' if r['locus'] in sens else 'no',
                 'n_libraries': cd.get('n_libraries', ''), 'frac_top': cd.get('frac_top', '')})
+    n_before = len(cores)
+    cores = [c for c in cores if c['n_blocks'] > 0]
+    lines.append(f'min block height {a.min_block_height} summed RPM: cores dropped (no block left) {n_before - len(cores)} of {n_before}')
     with open(a.out + '.cores.tsv', 'w', newline='') as fh:
         w = csv.DictWriter(fh, fieldnames=list(cores[0]), delimiter='\t')
         w.writeheader()
