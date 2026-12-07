@@ -100,6 +100,12 @@ Decisions made while extending the method beyond maize B73v5. Each entry gives t
 | hc-siRNA order of work: **validate blocks with Pol IV/RDR2-pathway mutant small-RNA libraries (vs matched wild type) before comparing with 24-*PHAS* loci**. | User decision. The mutant test shows which blocks are Pol IV/RDR2-dependent; the *PHAS* comparison then starts from validated evidence. |
 | hc-siRNA placement: **union of the two ShortStack placement modes** (`--mmap u` and `--mmap r`). Blocks are built separately in each mode with the same rules (DicerCall 24, cores ≥ 0.5 summed RPM, valley 0.3, minimum block height 3); a block from one mode that overlaps a block from the other mode (≥ 1 nt) is merged with it and labelled `both`; the others are kept and labelled `u_only` or `r_only`. | User decision (2026-12-04, sprint plan comment). The modes agree on 67-80% of clusters (Jaccard); the clusters found by only one mode are placement-dependent but are kept when they pass the other cut-offs, and the label lets later steps use or exclude them. |
 
+## 2026-12-07
+
+| Decision | Reason |
+|---|---|
+| Pol IV/RDR2 mutant check, normalization: mutant and wild-type libraries are scaled by the **median of per-family ratios of a conserved 21-nt miRNA panel** (miR156, 159, 160, 164, 166, 167, 168, 171, 172, 319, 390, 396; exact matches to the 20-22-nt miRBase 23.1 sequences of these families, pooled over rice, tomato and maize; a family is used only if it has enough reads in both libraries). Second normalization: median of ratios over 21-nt reads / non-24-nt clusters. Reads per million is reported only as a reference. **No spike-ins** (user: most public studies have none). 24-nt long miRNAs (DCL3-made) and nutrient-responsive (miR395, 397, 398, 399, 408) or reproductive-only (miR2118, 2275) families are not used. | Most 24-nt reads disappear in these mutants, so reads per million inflates every remaining read and hides the loss. Canonical miRNAs are Pol II/DCL1 products outside the pathway; a median over many families resists a single family changing with the mutant's phenotype. miRBase is used here only for mature sequences of deeply conserved families, not as a positive control; maize miR319 has no 20-22-nt entry in miRBase 23.1, hence the pooled panel. |
+
 ## Planned improvements (not yet implemented)
 
 | Topic | Plan |
