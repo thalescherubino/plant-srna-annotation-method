@@ -8,15 +8,12 @@ The commands below assume you are in a clone of this methods repository. They cr
 
 ## 1. Phasis: new *PHAS* discovery
 
-Use [Phasis](https://github.com/blakemeyerslab/Phasis) **2.8.4 or newer**. The upstream 2.8.4 installation guidance uses Conda for dependencies and pip for the source checkout. The YAML follows its dependency versions; it does not install Phasis itself.
+Use [Phasis](https://github.com/blakemeyerslab/Phasis) **2.8.9 or newer**. This project pins **2.8.9**, installed from Bioconda (decision 2026-12-08); the exact linux-64 package list is `envs/phasis-2.8.9.linux-64.explicit.txt`.
 
 ```bash
-conda env create -f envs/phasis.yml
+conda create -n plant-srna-phasis -c conda-forge -c bioconda phasis=2.8.9
+# exact rebuild on linux-64: conda create -n plant-srna-phasis --file envs/phasis-2.8.9.linux-64.explicit.txt
 conda activate plant-srna-phasis
-git clone https://github.com/blakemeyerslab/Phasis.git
-cd Phasis
-git rev-parse HEAD
-python -m pip install -e . -c ../envs/phasis.pip-constraints.txt
 phasis -version
 phasis -h
 python -m pip check
@@ -25,11 +22,22 @@ samtools --version
 python -c "from phasis.deps_check import require_dependencies; require_dependencies()"
 ```
 
-Phasis pins NumPy and scikit-learn but not pandas, matplotlib, seaborn or tqdm, so an unconstrained pip install picks whatever is newest (pandas 3.x as of November 2026). `envs/phasis.pip-constraints.txt` fixes the versions tested with Phasis 2.8.4 commit `90a3a0c`. The relative path assumes the Phasis checkout sits inside this repository clone; otherwise give its absolute path. Optionally run the upstream test suite (`python -m pip install pytest`, then `python -m pytest -q tests` from the Phasis checkout). Tests of the optional BAM importer are skipped unless `phasis[bam]` is installed; that is expected for FASTA/FASTQ/tag-count input.
+Runs made before 2026-12-08 used Phasis 2.8.4, commit `90a3a0c`, installed from source:
 
-Confirm the reported version is at least 2.8.4 **before** discovery, and record the version and `git rev-parse HEAD` with the analysis. A moving `main` is not a fixed release: after verifying compatibility, preserve the commit and environment export for the study. Editable installation uses this checkout, so keep it unchanged and available. Return to the methods repository before running the remaining setup commands. Check the [upstream instructions](https://github.com/blakemeyerslab/Phasis#installation) for updated dependencies and troubleshooting.
+```bash
+conda env create -f envs/phasis.yml
+conda activate plant-srna-phasis
+git clone https://github.com/blakemeyerslab/Phasis.git
+cd Phasis
+git checkout 90a3a0c
+python -m pip install -e . -c ../envs/phasis.pip-constraints.txt
+```
 
-Phasis accepts quality-controlled FASTQ, FASTA, or tag-count libraries as documented upstream; it does not substitute for adapter trimming or UMI handling. Start with individual libraries, then run pooled discovery as a separate analysis when appropriate. Select phase lengths appropriate to the organism and study; 21 and 24 are examples, not universal defaults. Use a distinct working directory per concurrent run: separate output directories alone do not isolate the shared Phasis cache. See the [Phasis examples](https://github.com/blakemeyerslab/Phasis#use-your-own-data) for exact commands and input rules.
+Phasis pins NumPy and scikit-learn but not pandas, matplotlib, seaborn or tqdm, so an unconstrained pip install picks whatever is newest (pandas 3.x as of November 2026). For that source install, `envs/phasis.pip-constraints.txt` fixes the versions tested with Phasis 2.8.4 commit `90a3a0c`. The relative path assumes the Phasis checkout sits inside this repository clone; otherwise give its absolute path. Optionally run the upstream test suite (`python -m pip install pytest`, then `python -m pytest -q tests` from the Phasis checkout). Tests of the optional BAM importer are skipped unless `phasis[bam]` is installed; that is expected for FASTA/FASTQ/tag-count input.
+
+Confirm the reported version **before** discovery, and record the version and the environment export with the analysis (for a source install, also `git rev-parse HEAD`; keep that checkout unchanged and available). Check the [upstream instructions](https://github.com/blakemeyerslab/Phasis#installation) for updated dependencies and troubleshooting.
+
+Phasis accepts quality-controlled FASTQ, FASTA, or tag-count libraries as documented upstream; it does not substitute for adapter trimming or UMI handling. Use individual-library evidence only (`--evidence_mode individual`, the default); this method does not use pooled evidence (decision 2026-12-08). Each library must be one biological sample: an SRA experiment can hold several samples, so check run aliases and file names before merging its runs. Select phase lengths appropriate to the organism and study; 21 and 24 are examples, not universal defaults. Use a distinct working directory per concurrent run: separate output directories alone do not isolate the shared Phasis cache. See the [Phasis examples](https://github.com/blakemeyerslab/Phasis#use-your-own-data) for exact commands and input rules.
 
 For example, after replacing the placeholder paths and setting an appropriate CPU count, run the following **sequentially** from a new study directory with `plant-srna-phasis` active:
 
@@ -38,13 +46,9 @@ phasis -libs /path/to/libraries/*.tag -libformat T \
   -reference /path/to/genome.fa -phase 21 -cores 4 --outdir 21_individual
 phasis -libs /path/to/libraries/*.tag -libformat T \
   -reference /path/to/genome.fa -phase 24 -cores 4 --outdir 24_individual
-phasis -libs /path/to/libraries/*.tag -libformat T \
-  -reference /path/to/genome.fa -phase 21 -cores 4 --pool_libraries --outdir 21_pooled
-phasis -libs /path/to/libraries/*.tag -libformat T \
-  -reference /path/to/genome.fa -phase 24 -cores 4 --pool_libraries --outdir 24_pooled
 ```
 
-Confirm that the glob includes exactly the intended libraries; tag counts must retain the original read abundances. Inspect the classification evidence, register-supported products, per-library calls and diagnostic plots. Preserve pooled evidence separately. Review actual output and tool documentation before integrating candidates.
+Confirm that the glob includes exactly the intended libraries; tag counts must retain the original read abundances. Inspect the classification evidence, register-supported products, per-library calls and diagnostic plots. Review actual output and tool documentation before integrating candidates.
 
 ## 2. miRador: de novo miRNA prediction
 
