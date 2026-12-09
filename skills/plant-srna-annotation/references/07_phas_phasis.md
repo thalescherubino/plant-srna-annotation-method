@@ -12,21 +12,20 @@ Phasis alone does the phasing analysis (ShortStack 4 has none). Published *PHAS*
 
 Phasis documents its own commands, outputs and scores in its README (sections "Understand the Outputs", "Use Your Own Data", "Manage Runs and Outputs") and in its `docs/` folder (`scoring.md`, `phasirna_output.md`, `advanced_usage.md`). Where this page and those documents seem to disagree, the Phasis documents win; report the difference.
 
-## The four runs and the comparison
+## The two runs
+
+Use Phasis **2.8.9** from Bioconda (env `plant-srna-phasis-2.8.9`). Runs made before 2026-12-08 used Phasis 2.8.4, commit `90a3a0c` (env `plant-srna-phasis`, kept only to reproduce them).
 
 Run **all** Phasis analyses of a species in **one run directory**, **one after another**, each with its own `--outdir`:
 
 ```bash
 cd runs/phas/phasis        # contains genome/<genome>.fa (+ .fai) as links
-phasis -libs tag/*.tag -libformat T -reference genome/<genome>.fa --reference_id_mode preserve \
-  -phase 21 -cores 32 --outdir 21_results_individual
-phasis ... -phase 24 --outdir 24_results_individual
-phasis ... -phase 21 --pool_libraries --outdir 21_results_pooled
-phasis ... -phase 24 --pool_libraries --outdir 24_results_pooled
-# final set per phase: the union of both runs (see "Combining the runs" below)
-phasis-compare 21_results_pooled 21_results_individual --label-a pooled --label-b individual --outdir 21_results_combined
-phasis-compare 24_results_pooled 24_results_individual --label-a pooled --label-b individual --outdir 24_results_combined
+mamba run -n plant-srna-phasis-2.8.9 phasis -libs tag/*.tag -libformat T -reference genome/<genome>.fa \
+  --reference_id_mode preserve --evidence_mode individual -phase 21 -cores 32 --outdir 21_results_individual
+mamba run -n plant-srna-phasis-2.8.9 phasis ... -phase 24 --outdir 24_results_individual
 ```
+
+- **Individual-library evidence only** (decision of 2026-12-08): `--evidence_mode individual` is the 2.8.9 default. No pooled runs (`--pool_libraries`) and no `phasis-compare`: pooled evidence added little and doubled the run time. Releases made before that date built the final set with `phasis-compare` of a pooled and an individual run per phase.
 
 - **Why one directory:** the run directory (where you start `phasis`) holds the intermediates, `index/`, `processed_libraries/` and the `phasis.mem` cache. Phasis checks this cache to decide which steps it can reuse, so 21- and 24-nt runs in the same directory share the index and processed libraries. `--outdir` only changes where the final results go (Phasis README, "Manage Runs and Outputs"). The index is expensive to build (25 min for tomato, mostly compression).
 - **One run at a time:** the Phasis README ("Run a Real Example") says to run only one analysis at a time per working directory; different `--outdir` values do not make simultaneous runs safe. A run that must go in parallel needs its own directory, and repeats the index cost.
@@ -35,19 +34,11 @@ phasis-compare 24_results_pooled 24_results_individual --label-a pooled --label-
 - **Exact matching:** keep `-mismat 0` (the default) and record `-maxhits` (default 25: Phasis keeps reads with fewer than 25 reported placements).
 - **Score cut-off:** `-phasisScoreCutoff` defaults to 50 for 21 nt. For phases above 21 Phasis clamps it to 250-300 and prints an `[INFO]` line when it does. This project keeps the defaults; record the value Phasis reports in the log.
 - `--reference_id_mode preserve` keeps the genome's own sequence names in Phasis's indexed reference and its outputs. Without it, a genome run uses compact numeric IDs.
-- **Individual vs pooled:** Phasis analyses each library individually by default. `--pool_libraries` combines all libraries into one virtual library (its `alib` is `ALL_LIBS`) before candidate detection. Pooled runs write tables, GFF and locus plots, but no cross-library heatmaps. The README warns that neither mode is guaranteed to recover every locus found by the other, which is why we run both.
-- **Our experience with the two modes:** we treat per-library calls as replicate-like evidence. Pooled runs find weak loci, but for 24 nt they also pick up dense hc-siRNA clusters with only short phased stretches. Rice pooled 24 nt added 3,756 loci (median 19 kb; the combined set spans about a quarter of the genome).
-- **Do not filter pooled 24-nt calls before looking.** First show the strict and exact-support Howell score distributions for pooled-only loci versus loci also found per library, and let the project lead choose the cut-off. In rice, strict Howell separated the two groups well (AUC 0.90). This is a project filter applied after Phasis. Phasis's own `-min_Howell_score` (default 12.5) applies to the main `Peak_Howell_score`, and the Phasis scoring guide says the strict score is not simply a replacement threshold for the main score.
+- **Pooled runs (not used since 2026-12-08):** `--pool_libraries` combines all libraries into one virtual library (`alib` = `ALL_LIBS`) before candidate detection. In our runs pooling found weak loci but, for 24 nt, also dense hc-siRNA clusters with only short phased stretches: rice pooled 24 nt added 3,756 loci (median 19 kb; the combined set spanned about a quarter of the genome). Strict Howell scores separated those pooled-only loci from loci also found per library (rice AUC 0.90).
 
-## Combining the runs (`phasis-compare`)
+## Older releases: `phasis-compare`
 
-From the Phasis advanced guide (`docs/advanced_usage.md`, section "Combine Completed Runs"):
-
-- Only loci whose final class is *PHAS* are combined; *PHAS*-like loci are not.
-- Loci are matched when they overlap directly on the same chromosome (default `--overlap-buffer 0`).
-- The default `--prefer auto` detects a pooled input (from `alib = ALL_LIBS`) and keeps the **non-pooled** (individual) record for a shared locus. Finer individual loci that overlap one broad pooled call are all kept. A pooled locus that overlaps no individual locus is added as a pooled-only locus. Override with `--prefer a` or `--prefer b`.
-- The output has the usual Phasis tables (`<P>_calls.tsv`, `<P>_all_clusters.tsv`, `<P>_classification_evidence.tsv`, `<P>_phasiRNAs.tsv`, `<P>_PHAS.gff`) for the deduplicated union, plus audit tables of shared and run-specific loci, `comparison_summary.txt` and `comparison_manifest.json`. No plots.
-- A non-empty `--outdir` is refused unless `--force` is given.
+Releases made before 2026-12-08 combined the pooled and individual runs of each phase with `phasis-compare` (Phasis `docs/advanced_usage.md`, section "Combine Completed Runs"). It keeps the individual record for a locus found by both runs and adds pooled-only loci. New runs do not use it.
 
 ## Run time and where it goes
 
@@ -55,7 +46,6 @@ From the Phasis advanced guide (`docs/advanced_usage.md`, section "Combine Compl
 |---|---|
 | 21 nt individual, from scratch | 4.3 h at 32 cores |
 | 24 nt individual | more than 28 h at 64 cores |
-| 24 nt pooled (rice, 374 Mb) | 28.5 h |
 
 Measured slow stages in the 21-nt run: cluster scoring (84 of 257 min), feature assembly (43 min), compressing processed libraries (21 min), plots (21 min), reference compression (20 min), parsing alignments (16 min). The 24-nt run is far slower because about 100× more clusters pass the pre-filter:
 - cluster scoring computes statistical tests (a hypergeometric and a rank-sum test, combined per window) at every occupied position, library by library (code: `phasis/stages/cluster_scoring.py`);
@@ -91,7 +81,7 @@ Phasis can report more than one **phased unit** in one locus: a main unit (ancho
 ## Interpretation limits
 
 - A genomic interval rich in 21- or 24-nt reads is not a *PHAS* locus by that fact alone. Apparent periodicity is not enough either: a *PHAS* locus needs the expected size class, a coherent register and support at several phased positions (Cherubino Ribeiro et al. 2026, bioRxiv).
-- Repeats can mimic phasing. In the Phasis paper, candidates in transposon- or repeat-rich regions, or carried by one dominant sequence without register-wide support, were rejected after review. Check such calls, especially pooled 24-nt calls, in the locus plot (`<P>_PHAS_locus_plots/`) and against the genome's repeat annotation.
+- Repeats can mimic phasing. In the Phasis paper, candidates in transposon- or repeat-rich regions, or carried by one dominant sequence without register-wide support, were rejected after review. Check such calls, especially 24-nt calls supported by a single library, in the locus plot (`<P>_PHAS_locus_plots/`) and against the genome's repeat annotation.
 - Reads inside a *PHAS* interval are not automatically phasiRNAs. Only phase-length reads that Phasis assigns to a phased unit are exported, and even these include reads 1 nt off the expected position (`core_offset`).
 - A known *PHAS* locus that is not called may simply lack its tissue or stage in the library set. Example: *AtTAS3b* and *AtTAS3c* were missed in bulk Arabidopsis seedling libraries, probably because miR390-*TAS3* activity is limited to lateral-root development. Conversely, almost no 24-*PHAS* signal is expected where the reproductive miR2275-DCL5 pathway is missing: the paper found none in Arabidopsis individual libraries and strong depletion in maize *dcl5* mutant anthers.
 - The *PHAS* and *PHAS*-like labels are not experimental proof of how the sRNAs are made (Phasis README, "What are *PHAS* and *PHAS*-like loci?"). Pathway evidence, such as loss of the signal in a *dcl5* or other mutant, is needed for that.

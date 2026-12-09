@@ -8,7 +8,7 @@ Each tool gets its own conda environment, defined in the repository's `envs/` fo
 
 | Environment | Tools |
 |---|---|
-| `plant-srna-phasis` | Phasis 2.8.x-2.9.x (installed from its source checkout with the pip constraints file; record the exact version and commit), HISAT2, samtools |
+| `plant-srna-phasis-2.8.9` | Phasis 2.8.9 from Bioconda (`phasis=2.8.9`; exact package list in `envs/phasis-2.8.9.linux-64.explicit.txt`), HISAT2, samtools. Run it as `mamba run -n plant-srna-phasis-2.8.9 phasis ...`. The older env `plant-srna-phasis` (Phasis 2.8.4, commit `90a3a0c`) is kept only to reproduce runs made before 2026-12-08. |
 | `plant-srna-shortstack` | ShortStack 4.1.2 |
 | `plant-srna-mirador` | miRador (Python 3.12 port), Bowtie 1, BLAST, EMBOSS, ViennaRNA |
 | `plant-srna-mirscore` | miRScore 0.3.7, Bowtie 1, samtools, ViennaRNA |
@@ -51,10 +51,8 @@ Queue order used for tomato (one 32-core job at a time):
 | 8 | expand libraries to uncompressed FASTA | 4 min |
 | 9 | miRScore inputs (+ hairpinHelper for miRBase) | 1 min |
 | 10 | miRScore × 3 sets (8 chunks × 4 threads) | 3.8-5 h each |
-| 11 | Phasis 21 and 24 nt, pooled | rice: pooled 24 took 28.5 h |
-| 12 | `phasis-compare` per phase | minutes |
 
-Rice (374 Mb genome) took about 60 hours at 32 cores in total. Time grows with genome size and is dominated by the 24-nt Phasis runs.
+Rice (374 Mb genome) took about 60 hours at 32 cores in total. That included pooled Phasis runs (28.5 h for 24 nt) and `phasis-compare`, both dropped on 2026-12-08 (individual-library evidence only). Time grows with genome size and is dominated by the 24-nt Phasis runs.
 
 ## Changing a queue while it runs
 

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 660" width="960" height="660" font-family="Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
   <title id="t">Plant small-RNA annotation workflow, Version 2</title>
-  <desc id="d">Inputs: a plant genome and small-RNA-seq libraries (public GEO/SRA and in-house). Step 1 prepares the reference genome. Step 2 finds and selects at least 100 libraries for organ diversity; step 3 trims, collapses and QCs them into a frozen tag-count set. The same genome and tag counts feed three branches: miRNA (step 5 prediction with ShortStack 4 and miRador, step 6 scoring with miRScore, miRBase scored as a test set), PHAS loci (step 7, Phasis, 21 and 24 nt, per library and pooled, combined with phasis-compare) and structural RNAs (step 8, tRNAscan-SE and Rfam cmscan, compared with RNAcentral afterwards). All branches feed step 9, review and interpretation, then step 10, the release package. Step 4 (environments and a detached run queue) supports every heavy step. Red marks points where a person must decide.</desc>
+  <desc id="d">Inputs: a plant genome and small-RNA-seq libraries (public GEO/SRA and in-house). Step 1 prepares the reference genome. Step 2 finds and selects at least 100 libraries for organ diversity; step 3 trims, collapses and QCs them into a frozen tag-count set. The same genome and tag counts feed three branches: miRNA (step 5 prediction with ShortStack 4 and miRador, step 6 scoring with miRScore, miRBase scored as a test set), PHAS loci (step 7, Phasis 2.8.9, 21 and 24 nt, individual-library evidence only) and structural RNAs (step 8, tRNAscan-SE and Rfam cmscan, compared with RNAcentral afterwards). All branches feed step 9, review and interpretation, then step 10, the release package. Step 4 (environments and a detached run queue) supports every heavy step. Red marks points where a person must decide.</desc>
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#000"/>
@@ -48,8 +48,8 @@
     <text x="170" y="325">ShortStack 4 · miRador</text>
     <text x="170" y="415">miRScore (miRBase = test set)</text>
     <text x="480" y="330">Phasis, 21 and 24 nt</text>
-    <text x="480" y="356">per library + pooled</text>
-    <text x="480" y="382">→ phasis-compare</text>
+    <text x="480" y="356">per library only</text>
+    <text x="480" y="382">Phasis 2.8.9</text>
     <text x="480" y="408">phasiRNAs by register</text>
     <text x="790" y="330">tRNAscan-SE</text>
     <text x="790" y="356">Rfam structural models (cmscan)</text>

@@ -53,6 +53,8 @@ These all happened. Each now has an explicit rule in `select_libraries.py`.
 | **Pathogen or symbiont-treated tissue** | viroid, virus, oomycete, mycorrhiza | allowed (tomato kept 7); foreign reads simply do not map to the plant genome |
 | **Unknown tissue** | metadata missing | allowed but labelled `unknown_tissue` |
 
+**One library = one biological sample** (decision of 2026-12-08). An SRA experiment (SRX) can hold several samples under one accession: tomato SRX572992 (SRP043069) held 16 runs (wild type and *rin*, 4 ripening stages, 2 replicates), and merging its runs made one "library" out of 16 samples. Before merging the runs of an experiment, check the run aliases and original file names in the SRA run metadata, and merge only lanes of one sample; otherwise split the experiment into one library per sample, or exclude it. This check is manual for now; flagging such experiments in `sra_inventory.py` is a planned improvement (`docs/decisions.md`).
+
 ## Hand-off to the next step
 
 Show the person leading the project the selection summary: counts by organ, genotype group, treatment, study, kit and source (public or in-house); the exclusion ledger; and any manual overrides. **Get approval before processing**, and ask before swapping libraries later.
