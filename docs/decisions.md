@@ -119,6 +119,13 @@ Decisions made while extending the method beyond maize B73v5. Each entry gives t
 | hc-siRNA targets (sprint task 4): the 24-nt siRNAs of each block are the reads whose best alignment (≤ 1 mismatch, as for the loci) lies in the block. They are aligned back to the genome reporting **every match with up to 2 mismatches; matches with 0, 1 and 2 mismatches are recorded separately**. | User decision. The loci keep ShortStack's 1-mismatch alignment. Targeting may tolerate more mismatches, and keeping the classes apart lets the rule be compared later. |
 | DNA methylation check of blocks and their targets: **rice and maize first; tomato postponed**. Where the methylation reads come from a different genotype than the reference (maize), a call is used only if the read matches the reference base and the cytosine context at that position. | User decision. No tomato methylation data at hand. The maize check covers only the regions shared by the two genotypes. |
 
+## 2026-12-09
+
+| Decision | Reason |
+|---|---|
+| The two hc-siRNA block labels are independent and answer different questions. The **Pol IV/RDR2 mutant label** is the evidence for hc-siRNAs (positive evidence, valid for the tissues of the mutant libraries). **24-*PHAS*** status comes from Phasis only (phasing, library and organ support). A mutant loss is not evidence against 24-*PHAS*, and a block can carry both labels. | User decision. True 24-*PHAS* precursors are long Pol II transcripts made double-stranded by RDR6; Pol IV/RDR2 transcripts are too short to give phasing over hundreds of nucleotides. Mutant libraries are mostly from non-reproductive tissues (tomato: embryo, leaf), where 24-*PHAS* loci make no phasiRNAs and their 24-nt reads are hc-siRNAs. Where the tissue matches (rice panicle, stamen, pistil), blocks in 24-*PHAS* loci are Pol IV/RDR2-independent 20-58% of the time vs 1-4% for other blocks. |
+| Tomato hc-siRNA **release v0.1**: only the 24-*PHAS* label changes, now taken from the 231 loci of Phasis 2.8.9 (24 nt, individual evidence) on library set . 1,343 blocks (697 loci) are labelled 24-*PHAS*, down from 2,124 (1,207). Rice and maize stay at v0. | User decision. With SRX572992 split (2026-12-08), all 135 fruit-only 24-*PHAS* loci disappear, SRR1344488 calls none, the other 231 loci are found again and none is new. 618 blocks lost the label with the fruit-only loci; 167 because their locus is tighter (128 loci shorter, median -1.4 kb); 4 gained it. |
+
 ## Planned improvements (not yet implemented)
 
 | Topic | Plan |
