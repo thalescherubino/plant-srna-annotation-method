@@ -2,8 +2,10 @@
 """Collect the 24-nt siRNAs of hc-siRNA blocks, per library (methylation sprint, task 4, step 1).
 
 Every distinct 24-nt sequence of the annotation libraries is aligned once to the genome with the rule used for the loci:
-bowtie -v 1 -k 21 --best --strata (best stratum, at most 1 mismatch). Sequences with more than 20 best hits are dropped,
-as in ShortStack. A sequence is a *block siRNA* if the midpoint of one of its best hits lies inside a block.
+bowtie -v 1 -k 21 --best --strata (best stratum, at most 1 mismatch). Sequences with more than 20 best hits are dropped
+here. ShortStack 4 does not drop them: it keeps 20 of their alignments (tag XY:Z:H) and places each read on one of
+those 20 by its --mmap rule, so they count toward its clusters. copy_landscape.py and class_loss.py cover the
+high-copy sequences. A sequence is a *block siRNA* if the midpoint of one of its best hits lies inside a block.
 Production of a block in a library = sum over its siRNAs of (reads of the siRNA in the library) / (number of best hits
 of the siRNA), i.e. proportional placement over the best hits.
 
